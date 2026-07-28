@@ -2,7 +2,7 @@ package com.kristian.bibliotecaapi;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-/*
+
 @SpringBootTest
 class BibliotecaApiApplicationTests {
 
@@ -10,4 +10,4 @@ class BibliotecaApiApplicationTests {
 	void contextLoads() {
 	}
 
-}*/
+}

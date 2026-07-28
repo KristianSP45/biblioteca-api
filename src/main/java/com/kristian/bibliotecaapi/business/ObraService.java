@@ -11,7 +11,6 @@ import com.kristian.bibliotecaapi.infrastructure.repository.AutorRepository;
 import com.kristian.bibliotecaapi.infrastructure.repository.ObraRepository;
 import com.kristian.bibliotecaapi.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,8 +20,7 @@ import java.util.List;
 public class ObraService {
 
     private final JwtUtil jwtUtil;
-    private final AuthenticationManager authenticationManager;
-    private static final String ERROR_ID = "ID não encontrado ";
+    private static final String ERROR_ID = "ID não encontrado";
 
     private final AutorRepository autorRepository;
 
@@ -46,31 +44,28 @@ public class ObraService {
             List<ObraEntity> entity = repository.findByAutoresId(id);
             return converterMapper.paraOutDTO(entity);
         } catch (ResourceNotFoundException e) {
-            throw new ResourceNotFoundException("ID não encontrado: " + id);
+            throw new ResourceNotFoundException(ERROR_ID);
         }
 
     }
 
     public ObraOutDTO atualizarObra(Long id, ObraInDTO obraInDTO) {
         ObraEntity obraEntity = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(ERROR_ID + id));
+                .orElseThrow(() -> new ResourceNotFoundException(ERROR_ID));
 
         updateConverter.updateObra(obraInDTO, obraEntity);
         ObraEntity entity = repository.save(obraEntity);
         return converterMapper.paraDTO(entity);
     }
 
-    public void adicionarAutor(Long obraId, Long autorId) throws Exception {
-        try {
-            ObraEntity obra = repository.findById(obraId).orElseThrow();
-            AutorEntity autor = autorRepository.findById(autorId).orElseThrow();
+    public void adicionarAutorEmObra(Long obraId, Long autorId) throws Exception {
+            ObraEntity obra = repository.findById(obraId)
+                    .orElseThrow(() -> new ResourceNotFoundException(ERROR_ID));
+            AutorEntity autor = autorRepository.findById(autorId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Autor não encontrado."));
 
             obra.getAutores().add(autor);
             repository.save(obra);
-        } catch (Exception e) {
-            throw new Exception(e.getMessage());
-        }
-
     }
 
     public void deletarObra(Long id) {
