@@ -38,11 +38,11 @@ public class ObraController {
     }
 
     @PatchMapping("/{obraId}/autores/{autorId}")
-    public ResponseEntity<Void> adicionarAutor(
+    public ResponseEntity<Void> adicionarAutorEmObra(
             @PathVariable Long obraId,
             @PathVariable Long autorId
     ) throws Exception {
-        service.adicionarAutor(obraId, autorId);
+        service.adicionarAutorEmObra(obraId, autorId);
         return ResponseEntity.ok().build();
     }
 

@@ -6,11 +6,8 @@ import com.kristian.bibliotecaapi.business.request.AutorInDTO;
 import com.kristian.bibliotecaapi.business.request.LoginRequestDTO;
 import com.kristian.bibliotecaapi.business.response.AutorOutDTO;
 import com.kristian.bibliotecaapi.infrastructure.entity.AutorEntity;
-import com.kristian.bibliotecaapi.infrastructure.exceptions.ConflictException;
-import com.kristian.bibliotecaapi.infrastructure.exceptions.ForbiddenException;
+import com.kristian.bibliotecaapi.infrastructure.exceptions.*;
 import com.kristian.bibliotecaapi.infrastructure.exceptions.IllegalArgumentException;
-import com.kristian.bibliotecaapi.infrastructure.exceptions.ResourceNotFoundException;
-import com.kristian.bibliotecaapi.infrastructure.exceptions.UnauthorizedException;
 import com.kristian.bibliotecaapi.infrastructure.repository.AutorRepository;
 import com.kristian.bibliotecaapi.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +19,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
-import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -69,30 +66,26 @@ public class AutorService {
         }
     }
 
-    public void emailExiste(String email) {
+    private void emailExiste(String email) {
         try{
             boolean existe = repository.existsByEmail(email);
             if (existe){
-            throw new ConflictException("Email já cadastrado " + email);
+            throw new ConflictException("Email já cadastrado ");
             }
         } catch (ConflictException e){
-            throw new ConflictException("Email já cadastrado "+ e.getMessage());
+            throw new ConflictException(e.getMessage());
         }
     }
 
-    public void cpfExiste(String cpf) {
+    private void cpfExiste(String cpf) {
         try{
             boolean existe = repository.existsByCpf(cpf);
             if (existe){
-                throw new ConflictException("CPF ja cadastrado " + cpf);
+                throw new ConflictException("CPF ja cadastrado ");
             }
         } catch (ConflictException e){
-            throw new ConflictException("CPF já cadastrado " + e.getMessage());
+            throw new ConflictException(e.getMessage());
         }
-    }
-
-    public boolean verificarEmailExistente(String email) {
-        return repository.existsByEmail(email);
     }
 
     public List<AutorOutDTO> buscarAutorPorObras(Long id) {
@@ -100,7 +93,7 @@ public class AutorService {
             List<AutorEntity> entity = repository.findByObrasId(id);
             return converterMapper.paraOutDTO(entity);
         } catch (ResourceNotFoundException e) {
-            throw new ResourceNotFoundException("Id não encontrado: " + id);
+            throw new ResourceNotFoundException("Id não encontrado");
         }
 
     }
@@ -109,8 +102,9 @@ public class AutorService {
         try {
             String email = jwtUtil.extractUsername(token.substring(7));
             autorInDTO.setSenha(autorInDTO.getSenha() !=null ? passwordEncoder.encode(autorInDTO.getSenha()) : null);
-            AutorEntity entity = repository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException(ERROR_PREFIX + email));
-            updateConverter.updateAutore(autorInDTO, entity);
+            AutorEntity entity = repository.findByEmail(email).orElseThrow(
+                    () -> new ResourceNotFoundException(ERROR_PREFIX + email));
+            updateConverter.updateAutor(autorInDTO, entity);
 
             return converterMapper.paraDTO(repository.save(entity));
         } catch (ForbiddenException e) {
