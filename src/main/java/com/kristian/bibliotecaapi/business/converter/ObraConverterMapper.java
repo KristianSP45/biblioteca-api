@@ -14,6 +14,8 @@ import java.util.List;
 public interface ObraConverterMapper {
 
     @Mapping(source = "dataPublicacao", target = "dataPublicacao")
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "autores", ignore = true)
 
     ObraEntity paraEntity(ObraInDTO obraInDTO);
 

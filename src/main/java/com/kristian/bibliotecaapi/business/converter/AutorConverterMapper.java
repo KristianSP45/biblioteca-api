@@ -14,7 +14,8 @@ import java.util.List;
 public interface AutorConverterMapper {
 
     @Mapping(source = "dataNascimento", target = "dataNascimento")
-
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "obras", ignore = true)
     AutorEntity paraEntity(AutorInDTO autorInDTO);
 
     AutorOutDTO paraDTO(AutorEntity autorEntity);

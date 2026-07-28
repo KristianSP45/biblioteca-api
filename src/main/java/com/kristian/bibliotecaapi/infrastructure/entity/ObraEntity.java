@@ -1,10 +1,7 @@
 package com.kristian.bibliotecaapi.infrastructure.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -17,6 +14,7 @@ import java.util.Set;
 @NoArgsConstructor
 @Entity
 @Table(name = "obras")
+@Builder
 public class ObraEntity {
 
     @Id
@@ -32,6 +30,7 @@ public class ObraEntity {
     @Column(name = "dataPublicacao",nullable = false)
     private LocalDate dataPublicacao;
 
+    @Builder.Default
     @ManyToMany
     @JoinTable(
             name = "autor_obra",
